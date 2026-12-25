@@ -1,0 +1,63 @@
+Scripts d'analyse du code machine utilisés pour RAPPORT_ANALYSE.md.
+À lancer sous Linux ou WSL, avec Python 3 et les modules capstone, pyelftools et Pillow.
+
+1. Copier ici /opt/hmi du firmware FR 5614 extrait, sous le nom hmi.bin.
+2. python3 armdb.py hmi.bin
+   Désassemble tout le binaire et enregistre le résultat dans hmi.bin.armdb.pkl
+   (quelques minutes, une seule fois).
+3. python3 rtti.py hmi.bin
+   Retrouve les classes C++ par leur RTTI et écrit hmi.bin.classes.json.
+4. python3 -c "import hdis; hdis.dis(0x12349c)"
+   Désassemblage annoté d'une fonction : appels, chaînes, entrées de vtable.
+   HDIS_BIN=<binaire> pour un autre programme, par exemple /opt/sysupdate, après
+   l'étape 2 sur ce binaire.
+5. python3 ovg.py <fichier_ovg.bin> <largeur> <hauteur> <sortie.png>
+   Décode une image du firmware (dossier opt/gresfiles).
+6. python3 -c "import vip; vip.dis(0x3300a)"
+   Désassemblage annoté du microcontrôleur (vipImage.bin du firmware, à copier ici). Il faut
+   d'abord construire dis850 dans le dossier dis850/, avec trois fichiers de GNU binutils :
+   opcodes/v850-dis.c et opcodes/v850-opc.c à côté de dis850.c, include/opcode/v850.h dans
+   dis850/opcode/, et un fichier opintl.h qui définit _(x) comme x. Puis, dans dis850/ :
+     cc -O1 -I. -o dis850 dis850.c v850-dis.c v850-opc.c
+   L'index des fonctions et des références (vipImage.pkl) se construit au premier appel, en une
+   minute environ.
+
+Autres fichiers :
+- hmi.bin.labels : noms donnés à la main à des fonctions, repris par hdis ;
+- imgrec_runs.txt : résultat de la recherche des enregistrements d'image dans .rodata.
+  La longue plage 0x69b5e4 à 0x757294 (32 051 enregistrements de 24 octets) est la table
+  décrite au chapitre 4 du rapport.
+
+--- Microcontrôleur (vipImage.bin) : le PI RDS ---
+Outils : vip.py et dis850/ (étape 6).
+Image : amorces en 0x0 et 0x8000, application en 0x10000, démarrage 0x455d2, main 0x13de2, gp = ep = 0.
+RDS : 0x30bb6(état, donnée) range les blocs A/B/C/D en 0xfedeb3ce..d4.
+  Bloc A = PI : 0x30da2, validé après deux réceptions identiques, rangé en 0xfee008c2 (0x3166a / 0x341fc).
+  Groupe 0 seul exploité (PS) : 0x30e18. Aucun décodage du groupe 1A : l'ECC n'est jamais lu.
+Station courante 0xfee008b8 : +0 fréquence (écart), +2..9 PS, +10 PI.
+Table 0xfee00ab2, 10 octets par station (1 à 60) : +0 PI, +2..9 PS. Élément 0 : nombre de PI trouvés.
+Messages vers le HMI (envoi 0x1cac2) : 05 00 xx, xx = 3b à 44. Aucun ne contient le PI :
+  3d (0x3185e) : u16 fréquence en 10 kHz, PS[8], bande 0-5, n° de préréglage, état, 0
+  40 (0x31af8) : 1=FM/2=AM, puis 36 enregistrements de 12 octets ;
+      n° 0 = [indice courant, nombre, nb de préréglages, nb de PI, ..., octet 11 = page 1 ou 2]
+      suivants = u16 fréquence, drapeau préréglage, PS[8], 0. Page 2 : stations 36 à 60.
+  3b (0x36d30) : mesures d'ingénierie, octet 18 toujours 0, octet 19 niveau. Pas de PI.
+Commandes Linux -> microcontrôleur : 15 groupes, table 0x56814. Groupe 14 commande 5 = lecture de blocs
+  de la flash de données (pas de la RAM), groupe 10 = boîte aux lettres de 512 octets, bornée.
+  Aucune lecture de RAM par adresse : le PI n'est pas récupérable avec le microcode d'origine.
+Réglage d'une fréquence : 0x3164a garde l'ancienne (0xfee008c4) et écrit la nouvelle (0xfee008b8) ;
+  0x3300a, en fin de réglage, efface les 12 octets de la station courante (fréquence, PS, PI) si
+  elle a changé, réécrit la fréquence, puis envoie 3d. 0x32e64 envoie 3d après coup. Balayage de
+  la bande (0x34388) : 3d avec une fréquence nulle. Retour à une station mise de côté (0x33f14,
+  0x37920) : fréquence écrite sans message, l'effacement suivant peut alors être sauté.
+
+--- Chemin des messages dans /opt/hmi ---
+VmfThread -> VBaseProxy::v2 (0x604a4) -> vtable du proxy, entrée 3 : RecieveVmfMsg(this, groupe,
+  événement, données, longueur) ; 4 arguments en registres, la longueur (u16) sur la pile.
+  Tuner : VAMFMProxy, 0xae778, entrée en 0x3fe09c, groupe 0x6f, événement 0, données = message + 0x1a
+  (non aligné).
+
+--- sysupdate ---
+IsPackageValid (0x14760) extrait script/ dans /sysupdate/system/ (0x14b9c), sous-dossiers compris.
+Fin d'une mise à jour réussie (0x16304) : PACK_STATUS=UPDATED, drapeau de démarrage, sync, puis
+  effacement de /sysupdate/system/.

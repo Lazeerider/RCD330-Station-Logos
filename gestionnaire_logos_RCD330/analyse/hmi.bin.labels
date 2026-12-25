@@ -1,0 +1,2 @@
+0xa5a88 igdt::LoadPNGFromBuffer(out*,buf,size,dst,max)
+0xa5e14 igdt::LoadImageFile(int*w,int*h,const char*path,u8*dst)

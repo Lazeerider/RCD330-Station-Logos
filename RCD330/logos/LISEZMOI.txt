@@ -1,0 +1,26 @@
+CECI EST UN EXEMPLE.
+
+Ce dossier contient un seul logo de démonstration : France Bleu RCFM, reçu sur la fréquence 88.2 MHz.
+
+Ajoutez vos propres logos et les fréquences correspondant à votre région.
+
+## 1. Vos fréquences
+
+Relevez celles qu'affichent les touches de présélection de votre autoradio. Une même station change de fréquence d'une région à l'autre, et chaque pays a les siennes.
+
+## 2. Vos logos
+
+Retirez le logo d'exemple et mettez à sa place une image par station, de préférence au format PNG avec un fond transparent.
+
+Donnez à chaque image un nom composé de la fréquence, suivie du nom de la station :
+
+    88.2 RCFM.png
+    104.3 Autre radio.png
+
+C'est ce qui relie le logo à la touche. Toute fréquence FM convient, de 65 à 108 MHz.
+
+Une liste de stations (.rtf, .txt ou .csv) rangée dans ce dossier peut remplacer le nommage des images. Le mode d'emploi principal explique son format dans la rubrique « Avec une liste ».
+
+## 3. La clé USB
+
+Suivez ensuite les instructions de la rubrique « Installer » dans le mode d'emploi principal `LISEZMOI.md`, situé dans le dossier `gestionnaire_logos_RCD330`.
