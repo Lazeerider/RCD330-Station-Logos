@@ -19,7 +19,7 @@ Name each image using the frequency followed by the station name:
 
 This is how each logo is matched to its preset button. Any FM frequency between 65 and 108 MHz is supported.
 
-An optional station list (.rtf, .txt or .csv) placed in this folder can be used instead of naming the images. See the "With a station list" section in the main instructions for the required format.
+An optional station list (.rtf, .txt or .csv) placed in this folder can be used instead of naming the images. See the "With a list" section in the main instructions for the required format.
 
 ## 3. The USB drive
 
