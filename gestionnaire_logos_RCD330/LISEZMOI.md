@@ -2,18 +2,18 @@
 
 *English version: [README.md](README.md)*
 
+Ce projet affiche le logo de chaque station FM sur les 15 touches de présélection de l'écran
+radio du RCD330, comme sur les autoradios MIB. Tout se prépare sur un Mac, un PC Windows ou
+un PC Linux, puis passe dans l'autoradio par une clé USB ou une carte SD.
+
+**Il sert dans toutes les régions et tous les pays.** Le logo fourni n'est qu'un exemple, pris
+dans une région de France : vous mettez les vôtres, avec les fréquences qu'affiche votre autoradio.
+
 ## Soutenir le projet ❤️
 
 Ce projet est entièrement gratuit et le restera. Si vous appréciez mon travail et souhaitez soutenir le développement de mes projets, vous pouvez m'offrir un café sur Ko-fi. Chaque contribution est libre et appréciée. Merci !
 
 ☕ https://ko-fi.com/lazeerider
-
-Ce projet affiche le logo de chaque station FM sur les 15 touches de présélection de l'écran
-radio du RCD330, comme sur les autoradios MIB. Tout se prépare sur un Mac, un PC Windows ou
-un PC Linux, puis passe dans l'autoradio par une clé USB ou une carte SD.
-
-**Il sert dans toutes les régions et tous les pays.** Les logos fournis ne sont qu'un exemple, pris
-dans une région de France : vous mettez les vôtres, avec les fréquences qu'affiche votre autoradio.
 
 ## En bref
 
@@ -36,10 +36,9 @@ autres servent à revenir en arrière ou à dépanner (voir « Les fichiers `.ta
   façons de revenir en arrière (voir « Revenir en arrière »), mais aucune garantie n'est
   donnée.
 - **Projet indépendant**, sans lien avec Volkswagen ni avec le fabricant de l'autoradio.
-- **État des tests.** L'affichage des logos par fréquence a été validé sur un vrai RCD330. Le
-  paquet d'installation unique et le mode station ont été testés en émulation, avec le vrai
-  programme de l'écran et les vraies bibliothèques du firmware, mais pas encore sur un
-  autoradio.
+- **État des tests.** Le paquet d'installation, le mode fréquence et le mode station ont été essayés
+  sur un vrai RCD330, de variante `VW_PQ_PSS`. Les autres variantes et la désinstallation n'ont été
+  testées qu'en émulation, avec le vrai programme de l'écran et les vraies bibliothèques du firmware.
 
 ## Compatibilité
 
@@ -71,6 +70,11 @@ ajoute à l'autoradio.
 Le mode se choisit en préparant la clé (`--mode station`). On en change ensuite avec une clé,
 sans mise à jour.
 
+**Quel mode choisir ?** En montagne, près d'une frontière ou partout où plusieurs stations se disputent
+la même fréquence, gardez le mode fréquence. En mode station, un logo peut disparaître quand une autre
+station prend le dessus, ou quand un signal faible déforme le nom RDS. Le mode station convient mieux là
+où la réception est bonne, et si vous changez souvent de région.
+
 **Pourquoi le nom RDS et pas le code PI ?** Le microcontrôleur de la radio décode le PI mais ne le
 transmet jamais au programme de l'écran, qui ne reçoit que la fréquence et le nom RDS de chaque
 station. L'ECC n'est pas lu. Obtenir le PI demanderait de modifier et de reflasher ce
@@ -88,8 +92,8 @@ est dans `RAPPORT_ANALYSE.md`, partie 12.
 - **Une clé USB** formatée en FAT32 (voir « La clé USB »).
 
 Ces deux `.tar` ne sont pas fournis, car le firmware appartient à Volkswagen. Ne les diffusez pas, pas
-plus que les paquets et les fichiers `.bin` que l'outil en tire. Les logos de l'exemple, eux,
-appartiennent à leurs stations.
+plus que les paquets et les fichiers `.bin` que l'outil en tire. Le logo de l'exemple, lui,
+appartient à sa station.
 
 Deux dossiers vont ensemble : celui-ci, et `RCD330` pour vos fichiers. Laissez-les côte à côte, les
 commandes en dépendent, et ajoutez les deux `.tar` dans `RCD330` :
@@ -104,7 +108,7 @@ dossier téléchargé/
 │   ├── RAPPORT_ANALYSE.md         analyse du firmware, choix techniques, tests, limites
 │   └── analyse/                   scripts d'analyse du firmware, cités dans le rapport
 └── RCD330/                        vos fichiers
-    ├── logos/                     un exemple, à remplacer par vos logos
+    ├── logos/                     un logo d'exemple, à remplacer par les vôtres
     ├── std_plus_pss-6.5inch_FR_5614_VW_PQ_ROW.tar        (à ajouter)
     └── std_plus_pss-6.5inch_VariantConflictByPass.tar    (à ajouter)
 ```
@@ -202,7 +206,7 @@ vous qui dites quelle fréquence va avec quel logo, simplement par le nom de l'i
 
 1. **Relevez les fréquences** affichées sur les 15 touches de votre autoradio. Une photo de chacune des
    trois pages suffit.
-2. **Mettez une image par station** dans `RCD330/logos`, et retirez celles de l'exemple.
+2. **Mettez une image par station** dans `RCD330/logos`, et retirez celle de l'exemple.
 3. **Nommez chaque image** avec la fréquence, puis le nom de la station, comme dans l'exemple :
 
    ```text

@@ -2,22 +2,22 @@
 
 *Version française : [LISEZMOI.md](LISEZMOI.md)*
 
-❤️ Support this project
-
-This project is completely free and will remain free. If you enjoy my work and would like to support the development of my projects, you can buy me a coffee on Ko-fi. Every contribution is voluntary and greatly appreciated. Thank you!
-
-☕ https://ko-fi.com/lazeerider
-
 This project shows the logo of each FM station on the 15 preset buttons of the RCD330's radio screen,
 as MIB radios do. You prepare everything on a Mac, a Windows PC or a Linux PC, then carry it to the
 radio on a USB stick or an SD card.
 
-**It works in every region and every country.** The logos supplied are only an example, from one region
-of France: replace them with your own, using the frequencies your radio shows.
+**It works in every region and every country.** The logo supplied is only an example, from one region
+of France: replace it with your own, using the frequencies your radio shows.
 
 **The tool speaks French, but you do not have to.** Its commands, its messages and the reports the radio
 writes are in French. Copy the commands exactly as they are; "French messages in English" translates
 what you will read.
+
+## Support this project ❤️
+
+This project is completely free and will remain free. If you enjoy my work and would like to support the development of my projects, you can buy me a coffee on Ko-fi. Every contribution is voluntary and greatly appreciated. Thank you!
+
+☕ https://ko-fi.com/lazeerider
 
 ## At a glance
 
@@ -39,9 +39,9 @@ going back or for troubleshooting (see "The `.tar` files").
 - **At your own risk.** This project modifies the radio's software. It provides several ways back (see
   "Going back"), but no warranty of any kind.
 - **Independent project**, not connected with Volkswagen or with the maker of the radio.
-- **What has been tested.** Showing logos by frequency has been proven on a real RCD330. The single
-  installation package and station mode have been tested in emulation, with the real screen program and
-  the real libraries of the firmware, but not yet on a radio.
+- **What has been tested.** The installation package, frequency mode and station mode have been tried on a
+  real RCD330, variant `VW_PQ_PSS`. The other variants and the uninstall package have only been tested in
+  emulation, with the real screen program and the real libraries of the firmware.
 
 ## Compatibility
 
@@ -72,6 +72,11 @@ follows, "rcdlogo" means what the project adds to the radio.
 You choose the mode when you prepare the stick (`--mode station`). You can change it later with a stick,
 without a software update.
 
+**Which mode should you choose?** In the mountains, near a border, or anywhere several stations compete
+for the same frequency, stay with frequency mode. In station mode, a logo may disappear when another
+station takes over, or when a weak signal garbles the RDS name. Station mode works best where reception
+is good, and if you often travel between regions.
+
 **Why the RDS name and not the PI code?** The radio's microcontroller decodes the PI code but never
 passes it on to the screen program, which only receives the frequency and the RDS name of each station.
 The ECC is not read. Getting the PI code would mean modifying and reflashing that microcontroller, with
@@ -88,8 +93,8 @@ no guaranteed way back by USB stick: this project does not do it. The details ar
 - **A USB stick** formatted as FAT32 (see "The USB stick").
 
 These two `.tar` files are not supplied, because the firmware belongs to Volkswagen. Do not share them,
-nor the packages and `.bin` files that the tool makes from them. The logos of the example belong to
-their stations.
+nor the packages and `.bin` files that the tool makes from them. The example logo belongs to
+its station.
 
 Two folders go together: this one, and `RCD330` for your files. Keep them side by side, because the
 commands rely on it, and add the two `.tar` files to `RCD330`:
@@ -104,7 +109,7 @@ downloaded folder/
 │   ├── RAPPORT_ANALYSE.md         firmware analysis, design choices, tests, limits (in French)
 │   └── analyse/                   firmware analysis scripts, mentioned in that report
 └── RCD330/                        your files
-    ├── logos/                     an example, to be replaced with your logos
+    ├── logos/                     an example logo, to be replaced with yours
     ├── std_plus_pss-6.5inch_FR_5614_VW_PQ_ROW.tar        (to be added)
     └── std_plus_pss-6.5inch_VariantConflictByPass.tar    (to be added)
 ```
@@ -194,7 +199,7 @@ to you to say which frequency goes with which logo, simply by naming the image.
 
 1. **Note the frequencies** shown on the 15 presets of your radio. A photo of each of the three pages is
    enough.
-2. **Put one image per station** in `RCD330/logos`, and remove those of the example.
+2. **Put one image per station** in `RCD330/logos`, and remove the one of the example.
 3. **Name each image** with the frequency, then the name of the station, as in the example:
 
    ```text
@@ -209,7 +214,7 @@ There is nothing else to fill in. The logo follows the frequency, whichever pres
   logo to that one and says so.
 - A station that you receive on two frequencies needs two copies of the image, one per frequency.
 - The tool reads PNG, JPEG, GIF, BMP, WebP and TIFF images. Convert the others, such as SVG.
-- The `LISEZMOI.txt` of that folder says the same thing in French. The tool ignores it.
+- The `README.txt` in that folder sums this up, and `LISEZMOI.txt` does so in French. The tool ignores both.
 
 ### With a list
 

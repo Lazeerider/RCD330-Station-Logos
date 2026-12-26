@@ -1,6 +1,6 @@
 # Rapport d'analyse : gestionnaire de logos FM pour RCD330 (logiciel FR 5614)
 
-23 décembre 2026, version 2.0. Firmware analysé :
+26 décembre 2026, version 2.0. Firmware analysé :
 `std_plus_pss-6.5inch_FR_5614_VW_PQ_ROW.tar`, dont le programme d'écran est `/opt/hmi`
 (9 871 535 octets, MD5 `e42c2c8a96603b5d853a73791b263f2f`).
 
@@ -8,11 +8,14 @@
 
 - **La version 1.0 fonctionne sur l'autoradio**, d'après son propriétaire (23 décembre 2026) :
   la sonde a validé la méthode d'affichage, et les logos par fréquence s'affichent.
-- **La version 2.0 n'a tourné qu'hors de l'autoradio.** Elle garde cette méthode d'affichage et
-  y ajoute un paquet d'installation unique, qui fait lui-même les contrôles (7.5), et un mode
-  où le logo suit le nom RDS de la station (partie 12). Les tests (partie 9) exécutent le vrai
-  `/opt/hmi`, les vraies bibliothèques et le vrai chargeur du firmware sous émulation ARM, mais
-  sans écran, GPU, tuner ni bus CAN.
+- **La version 2.0 est installée sur ce même autoradio** (compte rendu et `resultat.txt` relevés le
+  26 décembre 2026, partie 10). Elle garde la méthode d'affichage et y ajoute un paquet
+  d'installation unique, qui fait lui-même les contrôles (7.5), et un mode où le logo suit le nom
+  RDS de la station (partie 12). Les deux fonctionnent. L'essai a aussi montré un défaut du mode
+  station : un nom RDS mal reçu peut effacer le logo d'une station (12.4).
+- **Les tests de la partie 9 restent hors de l'autoradio** : ils exécutent le vrai `/opt/hmi`, les
+  vraies bibliothèques et le vrai chargeur du firmware sous émulation ARM, mais sans écran, GPU,
+  tuner ni bus CAN.
 - **Le code PI n'est pas utilisable** : le microcontrôleur de la radio le décode mais ne le
   transmet jamais au programme de l'écran, et il ne lit pas l'ECC (partie 12). Le mode évolué
   s'appuie donc sur le nom RDS, avec la fréquence en secours.
@@ -579,18 +582,40 @@ Autres vérifications faites pendant l'analyse :
   lu dans son code ;
 - aperçus des trois pages contrôlés à l'œil.
 
-## 10. Ce qui reste à valider sur l'autoradio
+## 10. Essai sur l'autoradio
 
-La méthode d'affichage est acquise (sonde, version 1.0). Il reste ce que la version 2.0 ajoute :
+Un seul autoradio, de variante `VW_PQ_PSS`, dans une région de montagne où des stations étrangères
+partagent des fréquences avec les stations locales. La 2.0 y a été installée par-dessus la 1.0.
 
-1. **Le paquet unique** : `RCDLOGO_installation.txt` doit montrer sept lignes « OK », puis
-   « INSTALLATION TERMINÉE ». Le contrôle par le chargeur de bibliothèques n'a tourné que sous
-   qemu. S'il échouait à tort, rien ne serait installé et la version 1.0 resterait en place.
-2. **Le mode station** :
-   - les noms RDS arrivent par les messages prévus (section « Noms RDS reçus » de
-     `resultat.txt`) ;
-   - les stations de la liste sont reconnues, avec leurs vrais noms RDS ;
-   - dans une autre région, les logos suivent les stations.
+### 10.1 Ce qui est validé
+
+- **Le paquet unique.** `RCDLOGO_installation.txt` montre sept lignes « OK », dont la 1.0 reconnue et
+  la bibliothèque acceptée par le chargeur de l'autoradio, puis « INSTALLATION TERMINÉE ». Il restait
+  34 020 Ko sur `/` et 5 224 Ko sur `/pss2`, pour 11 848 et 3 220 nécessaires.
+- **L'import par clé.** Les 15 logos sont en place, et une clé déjà importée n'est pas reprise.
+- **La réception des noms RDS** par les messages prévus : un nom a été reçu sur 19 fréquences.
+- **La reconnaissance des stations** : les 15 de la liste l'ont été par leur nom, sans aucune ligne
+  « Nom RDS ». Sept noms abrégés ont été appris à l'écoute (« INTER », « NOSTALGI », « CULTURE »…).
+- **Le suivi d'une station sur une autre fréquence** : quatre fréquences hors de la liste sont
+  rattachées au bon logo (92.3, 96.8, 101.7 et 106.7 MHz).
+- **Le mode fréquence, et le passage d'un mode à l'autre par clé, sans mise à jour.** Les logos retirés
+  en mode station (10.2) sont revenus, chacun quand sa station a été sélectionnée.
+
+### 10.2 Trois logos retirés en mode station
+
+| Fréquence | Station de la liste | Nom reçu | Explication |
+|---|---|---|---|
+| 95.9 MHz | France Inter | `KISSKISS` | une autre station a pris le dessus : règle voulue |
+| 92.7 MHz | Chérie FM | `TRS-TELE` | même cas ; le logo n'a disparu qu'après le délai de 30 s |
+| 89.7 MHz | Skyrock | `CYROCK` | vrai nom mal reçu, pris pour celui d'une autre station : **défaut** |
+
+La règle des 30 s suppose qu'un nom déformé ne dure pas. C'est faux quand le signal est faible :
+« ICUSRCFM », déformation de « ICI RCFM », a même été appris comme un nom de RCFM.
+
+### 10.3 Ce qui reste à valider
+
+1. **La désinstallation et les variantes autres que `VW_PQ_PSS`**, testées en émulation seulement.
+2. **Le mode station dans une autre région.**
 3. **La relance du HMI** par `pwr_agent` après un plantage, qui n'a pas pu être établie dans le
    code.
 
@@ -606,7 +631,8 @@ La méthode d'affichage est acquise (sonde, version 1.0). Il reste ce que la ver
 - **Mode fréquence** : les fréquences données ne valent que pour leur région. Ailleurs, la même
   station est sur une autre, et une autre station peut occuper l'une d'elles : il faut une clé par
   région.
-- **Tout est en français** : mode d'emploi, messages de l'outil, comptes rendus de l'autoradio.
+- **L'outil et les comptes rendus de l'autoradio sont en français.** Le mode d'emploi existe aussi en
+  anglais, et traduit leurs messages.
 - **Mode station** : ses limites sont en 12.4.
 - Le HMI affiche les fréquences avec une décimale (`%.1f`) : une station au pas de 50 kHz,
   par exemple 104.25, se lit « 104.2 » sur la touche. L'outil y rattache son logo.
@@ -693,10 +719,15 @@ choisi pour chacun, et les stations de la liste déjà reconnues.
 | reçu par le HMI | non | oui, pour la station écoutée et la liste FM |
 | d'une région à l'autre | peut changer (variantes régionales) | en général le même ; `ICI*` couvre les variantes d'un réseau |
 | d'un pays à l'autre | réutilisé, d'où l'ECC | deux stations peuvent porter le même nom |
-| stabilité | fixe | peut défiler, traité par la règle des 30 s |
+| stabilité | fixe | peut défiler (règle des 30 s), ou arriver déformé si le signal est faible |
 
 Limites du mode station :
 
+- **là où plusieurs stations se disputent une fréquence, ou si le signal est faible, le mode fréquence
+  convient mieux.** Le logo disparaît quand une autre station prend le dessus. Il peut aussi
+  disparaître quand le nom de la bonne station arrive déformé et reste ainsi 30 s (10.2) ; il revient
+  dès que le vrai nom est reçu. Accepter un nom presque identique corrigerait ce second cas : ce n'est
+  pas fait ;
 - une station sans RDS, ou dont le nom RDS n'a rien à voir avec celui de la liste, garde le logo
   de sa fréquence. La ligne « Nom RDS » de la liste règle le second cas ;
 - deux stations différentes de même nom RDS ont le même logo ;
